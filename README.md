@@ -1,3 +1,5 @@
+![Hacker x Cracker: O Cofre Digital](capa-post-cofre-digital.jpg)
+
 # Hacker x Cracker: O Cofre Digital — Candrix
 
 Dinâmica de Banco de Dados para a turma: 15 Hackers (seguranças) defendem o
