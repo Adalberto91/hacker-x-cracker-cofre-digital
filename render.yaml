@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: cofre-digital-candrix
+    runtime: node
+    plan: free
+    buildCommand: echo "sem build — só Node nativo"
+    startCommand: node server.js
+    envVars:
+      - key: PROFESSOR_PASSWORD
+        sync: false
+      - key: CLASS_PASSWORD
+        sync: false
