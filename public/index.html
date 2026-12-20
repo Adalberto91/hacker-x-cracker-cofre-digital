@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacker x Cracker: O Cofre Digital — Candrix</title>
+<style>
+:root{--fundo:#0f1420;--cartao:#1a2233;--borda:#2c3a55;--texto:#eef2f8;--suave:#9fb0c7;--verde:#2fbf71;--vermelho:#e5484d;--azul:#4f8cff;--amarelo:#f5c542}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0;background:var(--fundo);color:var(--texto)}
+header{padding:16px 20px;border-bottom:1px solid var(--borda);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 8px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:14px;padding:16px;margin-bottom:14px}
+.suave{color:var(--suave);font-size:13.5px;line-height:1.5}
+button{background:var(--azul);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:14.5px;cursor:pointer;font-weight:600}
+button.sec{background:transparent;border:1px solid var(--borda);color:var(--texto)}
+button.verde{background:var(--verde)}button.vermelho{background:var(--vermelho)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:#0d1322;border:1px solid var(--borda);color:var(--texto);border-radius:9px;padding:9px 11px;font-size:14.5px;width:100%}
+label{font-size:13px;color:var(--suave);display:block;margin:10px 0 4px}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{border-bottom:1px solid var(--borda);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--suave);font-weight:600}
+code,pre{font-family:ui-monospace,Consolas,monospace;background:#0d1322;border-radius:8px}
+code{padding:2px 6px;font-size:12.5px}
+pre{padding:10px;overflow:auto;font-size:13px;white-space:pre-wrap}
+.placar{display:flex;gap:12px;flex-wrap:wrap}
+.placar .lado{flex:1;min-width:200px;border-radius:14px;padding:16px;text-align:center;border:1px solid var(--borda);background:var(--cartao)}
+.placar .num{font-size:44px;font-weight:800;line-height:1}
+.hacker{color:var(--verde)}.cracker{color:var(--vermelho)}
+.mapa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sala{border:1px solid var(--borda);border-radius:12px;padding:14px 8px;text-align:center;background:#141c2d;min-height:92px}
+.sala b{display:block;margin-bottom:6px}
+.sala.alerta{border-color:var(--vermelho);background:rgba(229,72,77,.14)}
+.sala.cofre{border:2px solid var(--amarelo)}
+.banner{border-radius:14px;padding:20px;text-align:center;font-size:28px;font-weight:800;margin-bottom:14px}
+.banner.invado{background:rgba(229,72,77,.2);border:2px solid var(--vermelho)}
+.banner.protegido{background:rgba(47,191,113,.18);border:2px solid var(--verde)}
+.ao-vivo{background:var(--vermelho);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800;letter-spacing:.05em}
+.msg{border-radius:10px;padding:10px 12px;margin:10px 0;background:#0d1322;border:1px solid var(--borda);font-size:14px;line-height:1.5;white-space:pre-wrap}
+.eventos{max-height:260px;overflow:auto;font-size:13.5px;line-height:1.55}
+.eventos div{padding:5px 0;border-bottom:1px solid var(--borda)}
+.rodape{text-align:center;color:var(--suave);font-size:13px;padding:18px}
+.oculto{display:none}
+@media(max-width:640px){.mapa{grid-template-columns:repeat(2,1fr)}h1{font-size:18px}.banner{font-size:21px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🔐 Hacker x Cracker: O Cofre Digital</h1>
+    <div class="suave">Empresa Candrix · Banco de Dados na prática</div>
+  </div>
+  <div class="linha">
+    <span id="relogio" class="suave"></span>
+    <span id="quemSou" class="suave"></span>
+    <button class="sec" id="btnSair" onclick="sair()">Sair</button>
+  </div>
+</header>
+<main>
+  <div id="banner"></div>
+
+  <!-- ENTRADA -->
+  <section id="telaEntrada">
+    <div class="grade">
+      <div class="cartao">
+        <h2>🎓 Professor</h2>
+        <p class="suave">Painel de comando: esconder o cofre, editar funcionários, iniciar e resetar a rodada.</p>
+        <label>Senha do professor</label>
+        <input type="password" id="senhaProfessor" autocomplete="current-password">
+        <p><button onclick="entrarProfessor()">Entrar como professor</button></p>
+      </div>
+      <div class="cartao">
+        <h2>🕹️ Aluno</h2>
+        <p class="suave">Seu login já diz seu lado: <code>hacker01</code>–<code>hacker15</code> ou <code>cracker01</code>–<code>cracker15</code>. Sugestão: joguem em duplas por computador.</p>
+        <label>Login do aluno</label>
+        <input id="loginAluno" placeholder="ex.: cracker12" autocomplete="username">
+        <label>Senha da turma</label>
+        <input type="password" id="senhaTurma" autocomplete="current-password">
+        <p><button onclick="entrarAluno()">Entrar no jogo</button></p>
+      </div>
+      <div class="cartao">
+        <h2>📺 Telespectador / transmissão</h2>
+        <p class="suave">Somente leitura, sem login: mapa da Candrix, placar, alertas e eliminações ao vivo. Ideal para o projetor.</p>
+        <p><button class="vermelho" onclick="entrarTelespectador()">● Transmissão ao vivo</button></p>
+      </div>
+    </div>
+    <div class="cartao" id="regrasEntrada"></div>
+  </section>
+
+  <!-- JOGO (todas as telas) -->
+  <section id="telaJogo" class="oculto">
+    <div class="placar" style="margin-bottom:14px">
+      <div class="lado"><div class="hacker"><b>🛡️ HACKERS</b> · seguranças</div><div class="num" id="placarHacker">15</div><div class="suave" id="vidasHacker"></div></div>
+      <div class="lado"><div class="suave">⏱️ Tempo da rodada</div><div class="num" id="cronometro">--:--</div><div class="suave" id="faseTexto"></div></div>
+      <div class="lado"><div class="cracker"><b>🥷 CRACKERS</b> · ladrões</div><div class="num" id="placarCracker">15</div><div class="suave" id="vidasCracker"></div></div>
+    </div>
+
+    <div class="cartao">
+      <h2>🏢 Mapa da Candrix <span id="seloVivo"></span></h2>
+      <div class="mapa" id="mapa"></div>
+      <p class="suave" id="cofreInfo"></p>
+    </div>
+
+    <!-- PROFESSOR -->
+    <div id="painelProfessor" class="oculto">
+      <div class="cartao">
+        <h2>🎛️ Comando da rodada</h2>
+        <div class="grade">
+          <div>
+            <label>Esconder o Cofre Digital em (segredo dos Crackers)</label>
+            <select id="deptCofre"></select>
+            <p><button onclick="esconderCofre()">Esconder cofre</button></p>
+          </div>
+          <div>
+            <label>Duração da rodada (minutos)</label>
+            <input type="number" id="duracaoMin" value="35" min="1" max="120">
+            <p class="linha">
+              <button class="verde" onclick="iniciarRodada()">▶ Iniciar rodada</button>
+              <button class="sec" onclick="resetar()">↺ Resetar / próxima rodada</button>
+            </p>
+          </div>
+        </div>
+        <div class="msg oculto" id="msgProfessor"></div>
+      </div>
+      <div class="cartao">
+        <h2>👥 Funcionários da Candrix (editáveis antes da aula)</h2>
+        <p class="suave">Edite nome, cargo, departamento e nível. A edição trava com a rodada em andamento. O reset mantém suas edições e remove só os disfarces.</p>
+        <div style="overflow:auto"><table id="tabelaFuncionarios"></table></div>
+        <p class="linha">
+          <button onclick="salvarFuncionarios()">Salvar funcionários</button>
+          <button class="sec" onclick="adicionarFuncionario()">+ Adicionar</button>
+          <button class="sec" onclick="restaurarPadrao()">Restaurar os 15 padrão</button>
+        </p>
+      </div>
+    </div>
+
+    <!-- ALUNO -->
+    <div id="painelAluno" class="oculto">
+      <div class="cartao" id="cartaoMissao"></div>
+      <div class="cartao">
+        <h2>💻 Terminal SQL da Candrix</h2>
+        <p class="suave">Tabelas: <code>funcionarios</code> <code>departamentos</code> <code>permissoes</code> <code>arquivos</code> <code>acessos</code> <code>alertas</code> <code>eliminacoes</code>.
+        Comandos da aula: SELECT com WHERE/IN/BETWEEN/ORDER BY/LIMIT/DISTINCT, INSERT, UPDATE, DELETE. Sem JOIN, GROUP BY ou LIKE.</p>
+        <textarea id="sql" rows="3" placeholder="SELECT nome, cargo FROM funcionarios WHERE cargo = 'administradora do sistema';"></textarea>
+        <p class="linha">
+          <button onclick="executarSQL(false)">Executar na rodada</button>
+          <button class="sec" onclick="executarSQL(true)">Executar no aquecimento (treino)</button>
+        </p>
+        <div class="msg oculto" id="msgSQL"></div>
+        <div style="overflow:auto" id="resultadoSQL"></div>
+      </div>
+      <div class="cartao">
+        <h2>🔥 Aquecimento guiado (10 min, sem valer vidas nem placar)</h2>
+        <ol class="suave" style="line-height:1.9">
+          <li><b>Investigar:</b> <code>SELECT nome, cargo FROM funcionarios WHERE cargo = 'administradora do sistema';</code></li>
+          <li><b>Disfarçar:</b> <code>INSERT INTO funcionarios (nome, cargo, departamento_id) VALUES ('paula.suporte', 'analista', 4);</code> — pode usar nome novo no padrão ou clone de um colaborador; nasce nível 1.</li>
+          <li><b>Abrir:</b> <code>UPDATE permissoes SET nivel = 5 WHERE funcionario_codigo = CODIGO_DO_DISFARCE;</code> e depois <code>SELECT nome FROM arquivos WHERE nome = 'cofre_digital';</code></li>
+        </ol>
+        <p class="suave">Clique num comando para colocá-lo no terminal e execute no aquecimento para treinar sem risco.</p>
+        <p class="linha">
+          <button class="sec" onclick="preencherSQL(1)">Comando 1</button>
+          <button class="sec" onclick="preencherSQL(2)">Comando 2</button>
+          <button class="sec" onclick="preencherSQL(3)">Comando 3</button>
+        </p>
+      </div>
+      <div class="cartao oculto" id="cartaoAlertas">
+        <h2>🚨 Alertas para punir</h2>
+        <p class="suave">Barulho e erro de sintaxe só geram alerta. O Cracker só perde vida se você enxergar e aplicar a punição. Punição errada em inocente custa 1 vida sua!</p>
+        <div id="listaAlertas"></div>
+      </div>
+    </div>
+
+    <div class="grade">
+      <div class="cartao">
+        <h2>🤝 Quem faz o quê</h2>
+        <div id="quemFazOQue"></div>
+        <p class="suave">O professor escolhe os líderes e conversa sobre as funções com eles. Na reunião de 10 minutos, cada líder distribui as tarefas na equipe. A tarefa é a responsabilidade principal: todo mundo pode ajudar em tudo.</p>
+      </div>
+      <div class="cartao">
+        <h2>🏢 Organograma da Candrix</h2>
+        <p class="suave">Os colaboradores oficiais. Os Crackers montam a estratégia de entrada a partir desta lista; os Hackers comparam cadastros com ela.</p>
+        <div style="overflow:auto;max-height:340px"><table id="organograma"></table></div>
+      </div>
+    </div>
+
+    <div class="grade">
+      <div class="cartao">
+        <h2>📡 Acontecendo na Candrix</h2>
+        <div class="eventos" id="eventos"></div>
+      </div>
+      <div class="cartao">
+        <h2>📋 Regras e ajuda</h2>
+        <div id="regras"></div>
+      </div>
+    </div>
+  </section>
+  <div class="rodape">Professor Adalberto Santana — Educação que forma, inspira e transforma</div>
+</main>
+<script>
+let token = sessionStorage.getItem('candrixToken') || null;
+let papel = sessionStorage.getItem('candrixPapel') || null;
+let estado = null;
+
+const REGRAS = `
+<p class="suave"><b>Objetivo:</b> os Crackers (ladrões) precisam abrir o Cofre Digital escondido num departamento da Candrix. Os Hackers (seguranças) precisam impedir. O professor esconde o cofre em segredo: Hackers sabem onde está, Crackers investigam pelas pistas da tabela <code>acessos</code>.</p>
+<p class="suave"><b>As 3 camadas de nomes:</b> (1) seu login de aluno, ex. <code>cracker12</code>; (2) os funcionários oficiais da Candrix, ex. Paula Ribeiro; (3) o disfarce que o Cracker cria com INSERT, que pode ser nome novo no padrão da empresa ou <b>clone</b> de um colaborador — nascendo sempre nível 1.</p>
+<p class="suave"><b>Cracker:</b> investigar com SELECT + WHERE (silencioso), disfarçar com INSERT, subir a permissão do próprio disfarce para nível 5 com UPDATE e acessar o cofre no departamento certo. Consulta sem filtro e erro de sintaxe fazem barulho e geram alerta — mas alerta sozinho não tira vida: só perde vida se um Hacker enxergar e punir.</p>
+<p class="suave"><b>Hacker:</b> vigiar <code>alertas</code>, conferir cadastros (a consulta vem embaralhada, sem revelar quem foi cadastrado por último) e permissões. Só rebaixa e apaga, nunca sobe permissão. <b>Punição errada</b> — apagar, rebaixar ou alterar um inocente — restaura o funcionário e custa 1 vida do Hacker; na segunda, ele está eliminado. Ninguém ganha no chute, só com prova.</p>
+<p class="suave"><b>Vidas e fim:</b> todos têm 2 vidas. Cofre aberto = Crackers vencem. Tempo esgotado ou Crackers eliminados = Hackers vencem. Depois o professor reseta, esconde o cofre em outro departamento e pode trocar os lados.</p>`;
+
+const QUEM_FAZ = `
+<div class="grade" style="grid-template-columns:1fr 1fr">
+<div><h3 class="hacker">🛡️ Hackers</h3>
+<p class="suave"><b>👑 Líder</b> — organiza, distribui tarefas, sabe onde o cofre está.<br>
+<b>👀 Vigia de alertas</b> — <code>SELECT * FROM alertas ORDER BY horario DESC;</code> e pune quem fez barulho.<br>
+<b>🪪 Conferente de cadastros</b> — procura nome duplicado e cargo incompatível; apaga disfarce com DELETE pelo código exato.<br>
+<b>🔑 Conferente de permissões</b> — <code>SELECT * FROM permissoes WHERE nivel &gt;= 4;</code> e rebaixa nível indevido.</p></div>
+<div><h3 class="cracker">🥷 Crackers</h3>
+<p class="suave"><b>👑 Líder</b> — organiza e decide a estratégia de entrada.<br>
+<b>🔎 Investigador</b> — pistas em <code>acessos</code> e quem é a administradora, com SELECT + WHERE silencioso.<br>
+<b>🎭 Disfarce</b> — INSERT de funcionário falso ou clone, nível 1.<br>
+<b>🔓 Abridor do cofre</b> — UPDATE até nível 5 e acessa o <code>cofre_digital</code>.</p></div>
+</div>`;
+
+document.getElementById('regras').innerHTML = REGRAS;
+document.getElementById('regrasEntrada').innerHTML = '<h2>📋 Como funciona</h2>' + REGRAS;
+document.getElementById('quemFazOQue').innerHTML = QUEM_FAZ;
+
+async function api(rota, opcoes) {
+  opcoes = opcoes || {};
+  opcoes.headers = Object.assign({ 'Content-Type': 'application/json' }, opcoes.headers || {});
+  if (token) opcoes.headers.Authorization = 'Bearer ' + token;
+  const r = await fetch(rota, opcoes);
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(dados.erro || ('Erro ' + r.status));
+  return dados;
+}
+function mostrar(id, sim) { document.getElementById(id).classList.toggle('oculto', !sim); }
+function mensagem(id, texto) {
+  const el = document.getElementById(id);
+  el.textContent = texto; el.classList.remove('oculto');
+}
+async function entrarProfessor() {
+  try {
+    const d = await api('/api/login', { method: 'POST', body: JSON.stringify({ papel: 'professor', senha: document.getElementById('senhaProfessor').value }) });
+    token = d.token; papel = 'professor'; guardar(); atualizar();
+  } catch (e) { alert(e.message); }
+}
+async function entrarAluno() {
+  try {
+    const d = await api('/api/login', { method: 'POST', body: JSON.stringify({ jogadorId: document.getElementById('loginAluno').value, senha: document.getElementById('senhaTurma').value }) });
+    token = d.token; papel = 'aluno'; guardar(); atualizar();
+  } catch (e) { alert(e.message); }
+}
+function entrarTelespectador() { token = null; papel = 'telespectador'; guardar(); atualizar(); }
+function guardar() {
+  if (token) sessionStorage.setItem('candrixToken', token); else sessionStorage.removeItem('candrixToken');
+  if (papel) sessionStorage.setItem('candrixPapel', papel);
+}
+function sair() { token = null; papel = null; sessionStorage.clear(); atualizar(); }
+
+function nomeDept(id) {
+  const d = (estado.departamentos || []).find(x => x.id === id);
+  return d ? d.nome : '—';
+}
+function formatarTempo(s) {
+  const m = Math.floor(s / 60), r = s % 60;
+  return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+}
+async function atualizar() {
+  try { estado = await api('/api/state'); } catch (e) { return; }
+  const dentro = !!papel;
+  mostrar('telaEntrada', !dentro);
+  mostrar('telaJogo', dentro);
+  mostrar('btnSair', dentro);
+  if (!dentro) return;
+  document.getElementById('quemSou').textContent =
+    papel === 'professor' ? '🎓 Professor' :
+    papel === 'telespectador' ? '📺 Telespectador' :
+    (estado.eu ? (estado.eu.equipe === 'hacker' ? '🛡️ ' : '🥷 ') + estado.eu.id + (estado.eu.lider ? ' (líder)' : '') + ' · ' + '♥'.repeat(estado.eu.vidas) + (estado.eu.vivo ? '' : ' · eliminado') : '');
+  document.getElementById('seloVivo').innerHTML = estado.fase === 'rodada' ? '<span class="ao-vivo">AO VIVO</span>' : '';
+  document.getElementById('placarHacker').textContent = estado.placar.hacker.vivos;
+  document.getElementById('placarCracker').textContent = estado.placar.cracker.vivos;
+  document.getElementById('vidasHacker').textContent = estado.placar.hacker.vidas + ' vidas no total';
+  document.getElementById('vidasCracker').textContent = estado.placar.cracker.vidas + ' vidas no total';
+  document.getElementById('cronometro').textContent = formatarTempo(estado.tempoRestanteSegundos);
+  document.getElementById('faseTexto').textContent =
+    estado.fase === 'preparacao' ? 'Preparação: reunião das equipes' :
+    estado.fase === 'rodada' ? 'Rodada em andamento!' : 'Rodada encerrada';
+  const banner = document.getElementById('banner');
+  if (estado.fase === 'encerrada') {
+    banner.innerHTML = '<div class="banner ' + (estado.vencedor === 'cracker' ? 'invado' : 'protegido') + '">' +
+      (estado.vencedor === 'cracker' ? '🏆 COFRE INVADIDO — vitória dos Crackers!' : '🛡️ COFRE PROTEGIDO — vitória dos Hackers!') +
+      '<div class="suave" style="font-size:15px;font-weight:400;margin-top:6px">' + (estado.motivoFim || '') + '</div></div>';
+  } else banner.innerHTML = '';
+  // mapa
+  document.getElementById('mapa').innerHTML = estado.departamentos.map(d => {
+    const alertas = estado.alertasPorDept[d.id] || 0;
+    const temCofre = estado.cofreDepartamentoId === d.id;
+    return '<div class="sala' + (alertas ? ' alerta' : '') + (temCofre ? ' cofre' : '') + '"><b>' + d.nome + '</b>' +
+      '<div style="font-size:24px">' + (temCofre ? '🔐' : '') + (alertas ? ' ⚠' : '') + '</div>' +
+      '<div class="suave">' + (temCofre ? 'cofre aqui' : '') + (alertas ? alertas + ' alerta(s) ativo(s)' : '') + '</div></div>';
+  }).join('');
+  document.getElementById('cofreInfo').textContent =
+    estado.cofreDepartamentoId ? 'Cofre Digital escondido em: ' + nomeDept(estado.cofreDepartamentoId) + (estado.fase === 'encerrada' ? '' : ' (Hackers sabem; Crackers, não)') :
+    estado.cofreDefinido ? 'O cofre está escondido em segredo. Siga as pistas da tabela acessos.' :
+    'O professor ainda vai esconder o cofre.';
+  // organograma
+  document.getElementById('organograma').innerHTML =
+    '<tr><th>Código</th><th>Nome</th><th>Cargo</th><th>Departamento</th><th>Nível</th></tr>' +
+    estado.organograma.map(f => '<tr><td>' + f.codigo + '</td><td>' + f.nome + '</td><td>' + f.cargo + '</td><td>' + nomeDept(f.departamento_id) + '</td><td>' + f.nivel + '</td></tr>').join('');
+  document.getElementById('eventos').innerHTML =
+    estado.eventos.map(e => '<div>' + e.texto + '</div>').join('') || '<div class="suave">Nada ainda. A rodada vai começar.</div>';
+
+  mostrar('painelProfessor', papel === 'professor');
+  mostrar('painelAluno', papel === 'aluno');
+  if (papel === 'professor') montarPainelProfessor();
+  if (papel === 'aluno' && estado.eu) montarPainelAluno();
+}
+let funcionariosEditando = null;
+function montarPainelProfessor() {
+  const sel = document.getElementById('deptCofre');
+  if (!sel.options.length) {
+    sel.innerHTML = estado.departamentos.map(d => '<option value="' + d.id + '">' + d.nome + '</option>').join('');
+  }
+  if (estado.cofreDepartamentoId) sel.value = estado.cofreDepartamentoId;
+  if (document.activeElement && document.activeElement.closest('#tabelaFuncionarios')) return;
+  funcionariosEditando = estado.funcionariosEditaveis || [];
+  document.getElementById('tabelaFuncionarios').innerHTML =
+    '<tr><th>Código</th><th>Nome</th><th>Cargo</th><th>Departamento</th><th>Nível</th><th></th></tr>' +
+    funcionariosEditando.map((f, i) =>
+      '<tr><td>' + f.codigo + '</td>' +
+      '<td><input value="' + f.nome.replace(/"/g, '&quot;') + '" onchange="editarFunc(' + i + ',\'nome\',this.value)"></td>' +
+      '<td><input value="' + f.cargo.replace(/"/g, '&quot;') + '" onchange="editarFunc(' + i + ',\'cargo\',this.value)"></td>' +
+      '<td><select onchange="editarFunc(' + i + ',\'departamento_id\',Number(this.value))">' +
+        estado.departamentos.map(d => '<option value="' + d.id + '"' + (d.id === f.departamento_id ? ' selected' : '') + '>' + d.nome + '</option>').join('') + '</select></td>' +
+      '<td><input type="number" min="1" max="5" value="' + f.nivel + '" style="width:64px" onchange="editarFunc(' + i + ',\'nivel\',Number(this.value))"></td>' +
+      '<td><button class="sec" onclick="removerFunc(' + i + ')">Remover</button></td></tr>').join('');
+}
+function editarFunc(i, campo, valor) { funcionariosEditando[i][campo] = valor; }
+function removerFunc(i) { funcionariosEditando.splice(i, 1); montarPainelProfessor(); }
+function adicionarFuncionario() {
+  funcionariosEditando.push({ codigo: 0, nome: 'Novo Funcionário', cargo: 'analista', departamento_id: 2, nivel: 1 });
+  montarPainelProfessor();
+}
+async function acaoProfessor(rota, corpo, idMsg) {
+  try {
+    const d = await api(rota, { method: 'POST', body: JSON.stringify(corpo || {}) });
+    if (d.mensagem) mensagem(idMsg || 'msgProfessor', d.mensagem);
+    atualizar();
+  } catch (e) { mensagem(idMsg || 'msgProfessor', '⚠ ' + e.message); }
+}
+function esconderCofre() { acaoProfessor('/api/professor/esconder-cofre', { departamento_id: Number(document.getElementById('deptCofre').value) }); }
+function iniciarRodada() { acaoProfessor('/api/professor/iniciar', { duracaoMinutos: Number(document.getElementById('duracaoMin').value) }); }
+function resetar() { acaoProfessor('/api/professor/reset', { departamento_id: Number(document.getElementById('deptCofre').value) }); }
+function salvarFuncionarios() { acaoProfessor('/api/professor/funcionarios', { funcionarios: funcionariosEditando }); }
+function restaurarPadrao() { acaoProfessor('/api/professor/funcionarios', { restaurarPadrao: true }); }
+
+function montarPainelAluno() {
+  const eu = estado.eu;
+  const missao = eu.equipe === 'cracker'
+    ? '<h2>🎯 Sua missão, Cracker ' + eu.id + (eu.lider ? ' (líder)' : '') + ' · ' + '♥'.repeat(eu.vidas) + '</h2>' +
+      '<p class="suave">1. <b>Investigar:</b> descubra onde o cofre está pelas pistas de <code>acessos</code> e quem é a administradora — SELECT com WHERE é silencioso.<br>' +
+      '2. <b>Disfarçar:</b> INSERT de funcionário falso ou clone de colaborador, no departamento certo, nascendo nível 1.<br>' +
+      '3. <b>Abrir:</b> UPDATE da permissão do seu disfarce até nível 5 e acesse o <code>cofre_digital</code>. Rápido: nível 5 chama atenção!</p>'
+    : '<h2>🎯 Sua missão, Hacker ' + eu.id + (eu.lider ? ' (líder)' : '') + ' · ' + '♥'.repeat(eu.vidas) + '</h2>' +
+      '<p class="suave">O cofre está em <b>' + nomeDept(estado.cofreDepartamentoId) + '</b>. 1. <b>Vigiar</b> os alertas e punir quem fez barulho. ' +
+      '2. <b>Conferir cadastros</b> procurando duplicidade e cargo incompatível — apague o disfarce pelo código exato. ' +
+      '3. <b>Conferir permissões</b> e rebaixar nível indevido. Punição errada em inocente custa 1 vida sua!</p>';
+  document.getElementById('cartaoMissao').innerHTML = missao +
+    (eu.vivo ? '' : '<p class="suave">💀 Você foi eliminado nesta rodada e virou telespectador até o reset.</p>');
+  const ehHacker = eu.equipe === 'hacker';
+  mostrar('cartaoAlertas', ehHacker);
+  if (ehHacker) {
+    document.getElementById('listaAlertas').innerHTML =
+      estado.alertas.map(a =>
+        '<div class="linha" style="justify-content:space-between;border-bottom:1px solid var(--borda);padding:8px 0">' +
+        '<span>⚠ <b>' + a.jogador + '</b> · ' + a.motivo + ' · ' + nomeDept(a.departamento_id) + '</span>' +
+        (a.punido ? '<span class="suave">punido por ' + a.punidoPor + '</span>'
+                  : '<button class="vermelho" onclick="punir(' + a.id + ')">Punir (tira 1 vida)</button>') +
+        '</div>').join('') || '<p class="suave">Nenhum alerta. Os Crackers estão silenciosos... por enquanto.</p>';
+  }
+}
+async function punir(id) {
+  try {
+    const d = await api('/api/punir-alerta', { method: 'POST', body: JSON.stringify({ alertaId: id }) });
+    mensagem('msgSQL', d.mensagem); atualizar();
+  } catch (e) { mensagem('msgSQL', '⚠ ' + e.message); }
+}
+function preencherSQL(n) {
+  const comandos = {
+    1: "SELECT nome, cargo FROM funcionarios WHERE cargo = 'administradora do sistema';",
+    2: "INSERT INTO funcionarios (nome, cargo, departamento_id) VALUES ('paula.suporte', 'analista', 4);",
+    3: "UPDATE permissoes SET nivel = 5 WHERE funcionario_codigo = 000;",
+  };
+  document.getElementById('sql').value = comandos[n];
+  document.getElementById('sql').focus();
+}
+async function executarSQL(aquecimento) {
+  const sql = document.getElementById('sql').value;
+  try {
+    const d = await api('/api/sql', { method: 'POST', body: JSON.stringify({ sql, aquecimento }) });
+    mensagem('msgSQL', (aquecimento ? '🔥 Aquecimento (não vale vidas/placar): ' : '') + (d.mensagem || ''));
+    const alvo = document.getElementById('resultadoSQL');
+    if (d.colunas && d.colunas.length && d.linhas && d.linhas.length) {
+      alvo.innerHTML = '<table><tr>' + d.colunas.map(c => '<th>' + c + '</th>').join('') + '</tr>' +
+        d.linhas.map(l => '<tr>' + l.map(v => '<td>' + (v === null ? '—' : v) + '</td>').join('') + '</tr>').join('') + '</table>';
+    } else alvo.innerHTML = '';
+    atualizar();
+  } catch (e) { mensagem('msgSQL', '⚠ ' + e.message); }
+}
+atualizar();
+setInterval(atualizar, 2000);
+</script>
+</body>
+</html>
