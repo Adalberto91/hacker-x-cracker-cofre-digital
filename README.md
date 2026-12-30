@@ -26,7 +26,7 @@ cd hacker-x-cracker-cofre-digital
 node server.js
 ```
 
-Abra **http://localhost:3000** no navegador. Senhas padrão **só para teste local**: professor `professor123`, turma `senai123`.
+Abra **http://localhost:3000** no navegador. Os acessos são passados pelo professor em sala de aula.
 
 Para usar outra porta: `PORT=3001 node server.js` (e abra `http://localhost:3001`).
 
