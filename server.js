@@ -8,8 +8,8 @@ const path = require('path');
 const crypto = require('crypto');
 
 const PORT = process.env.PORT || 3000;
-const PROFESSOR_PASSWORD = process.env.PROFESSOR_PASSWORD || 'professor123';
-const CLASS_PASSWORD = process.env.CLASS_PASSWORD || 'senai123';
+const PROFESSOR_PASSWORD = process.env.PROFESSOR_PASSWORD;
+const CLASS_PASSWORD = process.env.CLASS_PASSWORD;
 const DATA_FILE = path.join(__dirname, 'data.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
